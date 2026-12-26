@@ -15,6 +15,7 @@ resources:
   - sinker.yaml
   - statusreconciler.yaml
   - needs-rebase.yaml
+  - branchprotector.yaml
   - label-sync.yaml
   - limitrange.yaml
   - monitoring.yaml

@@ -21,3 +21,7 @@ configMapGenerator:
     files:
       - homelab.yaml=config/jobs/homelab.yaml
       - test-infra.yaml=config/jobs/test-infra.yaml
+  - name: label-config
+    namespace: prow
+    files:
+      - labels.yaml=config/labels.yaml

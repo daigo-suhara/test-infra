@@ -2,14 +2,14 @@ approve:
   - repos:
       - daigo-suhara/homelab
       - daigo-suhara/test-infra
-    implicit_self_approve: true
+    require_self_approval: true
     ignore_review_state: true
 
-lgtm:
-  - repos:
-      - daigo-suhara/homelab
-      - daigo-suhara/test-infra
-    review_acts_as_lgtm: true
+# lgtm:
+#   - repos:
+#       - daigo-suhara/homelab
+#       - daigo-suhara/test-infra
+#     review_acts_as_lgtm: true
 
 label:
   additional_labels:
@@ -26,7 +26,7 @@ plugins:
       - assign
       - hold
       - label
-      - lgtm
+      # - lgtm
       - lifecycle
       - override
       - retitle
@@ -40,7 +40,7 @@ plugins:
       - assign
       - hold
       - label
-      - lgtm
+      # - lgtm
       - lifecycle
       - override
       - retitle

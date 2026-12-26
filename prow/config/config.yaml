@@ -87,10 +87,10 @@ tide:
         - daigo-suhara/homelab
         - daigo-suhara/test-infra
       labels:
-        - lgtm
+        # - lgtm
         - approved
       missingLabels:
-        - needs-rebase
+        # - needs-rebase
         - do-not-merge
         - do-not-merge/hold
         - do-not-merge/invalid-owners-file

@@ -42,3 +42,40 @@ presubmits:
                 memory: 128Mi
               limits:
                 memory: 512Mi
+    - name: pull-test-infra-yamllint
+      always_run: true
+      decorate: true
+      spec:
+        containers:
+          - image: pipelinecomponents/yamllint:latest
+            command:
+              - yamllint
+            args:
+              - -d
+              - "{extends: relaxed, rules: {line-length: disable, comments: disable, comments-indentation: disable, trailing-spaces: disable, new-line-at-end-of-file: disable}}"
+              - .
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 256Mi
+    - name: pull-test-infra-gitleaks
+      always_run: true
+      decorate: true
+      spec:
+        containers:
+          - image: zricethezav/gitleaks:v8.30.1
+            command:
+              - gitleaks
+            args:
+              - detect
+              - --source=.
+              - --no-git
+              - --redact
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 256Mi

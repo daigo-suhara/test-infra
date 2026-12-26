@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: needs-rebase
+  namespace: prow
+  labels:
+    app: needs-rebase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: needs-rebase
+  template:
+    metadata:
+      labels:
+        app: needs-rebase
+    spec:
+      terminationGracePeriodSeconds: 180
+      containers:
+        - name: needs-rebase
+          image: us-docker.pkg.dev/k8s-infra-prow/images/needs-rebase:v20261130-d4b241491
+          args:
+            - --dry-run=false
+            - --hmac-secret-file=/etc/webhook/hmac
+            - --plugin-config=/etc/plugins/plugins.yaml
+            - --github-endpoint=http://ghproxy
+            - --github-endpoint=https://api.github.com
+            - --github-app-id=$(GITHUB_APP_ID)
+            - --github-app-private-key-path=/etc/github/cert
+            - --update-period=6h
+          env:
+            - name: GITHUB_APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: github-token
+                  key: appid
+          ports:
+            - name: http
+              containerPort: 8888
+            - name: metrics
+              containerPort: 9090
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: hmac
+              mountPath: /etc/webhook
+              readOnly: true
+            - name: github-token
+              mountPath: /etc/github
+              readOnly: true
+            - name: plugins
+              mountPath: /etc/plugins
+              readOnly: true
+      volumes:
+        - name: hmac
+          secret:
+            secretName: hmac-token
+        - name: github-token
+          secret:
+            secretName: github-token
+        - name: plugins
+          configMap:
+            name: plugins
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: needs-rebase
+  namespace: prow
+  labels:
+    app: needs-rebase
+    prow-metrics: "true"
+spec:
+  type: ClusterIP
+  selector:
+    app: needs-rebase
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8888
+    - name: metrics
+      port: 9090
+      targetPort: 9090

@@ -74,6 +74,9 @@ kind: Service
 metadata:
   name: tide
   namespace: prow
+  labels:
+    app: tide
+    prow-metrics: "true"
 spec:
   selector:
     app: tide
@@ -81,6 +84,9 @@ spec:
     - name: http
       port: 80
       targetPort: 8888
+    - name: metrics
+      port: 9090
+      targetPort: 9090
 ---
 apiVersion: v1
 kind: ServiceAccount

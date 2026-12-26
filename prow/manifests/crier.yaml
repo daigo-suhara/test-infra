@@ -120,3 +120,25 @@ subjects:
   - kind: ServiceAccount
     name: crier
     namespace: prow
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: crier-node-reader
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: crier-node-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: crier-node-reader
+subjects:
+  - kind: ServiceAccount
+    name: crier
+    namespace: prow

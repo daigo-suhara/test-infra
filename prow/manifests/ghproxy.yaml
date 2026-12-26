@@ -58,6 +58,7 @@ metadata:
   namespace: prow
   labels:
     app: ghproxy
+    prow-metrics: "true"
 spec:
   type: ClusterIP
   selector:

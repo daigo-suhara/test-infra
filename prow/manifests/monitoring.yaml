@@ -1,0 +1,96 @@
+# Expose Prometheus metrics endpoints for headless Prow controllers and
+# register all Prow components with the cluster kube-prometheus-stack.
+apiVersion: v1
+kind: Service
+metadata:
+  name: crier-metrics
+  namespace: prow
+  labels:
+    app: crier
+    prow-metrics: "true"
+spec:
+  selector:
+    app: crier
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: 9090
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: horologium-metrics
+  namespace: prow
+  labels:
+    app: horologium
+    prow-metrics: "true"
+spec:
+  selector:
+    app: horologium
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: 9090
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prow-controller-manager-metrics
+  namespace: prow
+  labels:
+    app: prow-controller-manager
+    prow-metrics: "true"
+spec:
+  selector:
+    app: prow-controller-manager
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: 9090
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sinker-metrics
+  namespace: prow
+  labels:
+    app: sinker
+    prow-metrics: "true"
+spec:
+  selector:
+    app: sinker
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: 9090
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: statusreconciler-metrics
+  namespace: prow
+  labels:
+    app: statusreconciler
+    prow-metrics: "true"
+spec:
+  selector:
+    app: statusreconciler
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: 9090
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: prow
+  namespace: prow
+  labels:
+    release: monitoring
+spec:
+  selector:
+    matchLabels:
+      prow-metrics: "true"
+  endpoints:
+    - port: metrics
+      interval: 30s

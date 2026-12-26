@@ -1,0 +1,54 @@
+presubmits:
+  daigo-suhara/homelab:
+    - name: pull-homelab-kustomize-build
+      always_run: true
+      decorate: true
+      spec:
+        containers:
+          - image: alpine/k8s:1.37.4
+            command:
+              - /bin/sh
+              - -euo
+              - pipefail
+              - -c
+              - |
+                find . -name kustomization.yaml -not -path './.git/*' | sort | while read -r file; do
+                  dir="$(dirname "$file")"
+                  echo "==> kustomize build ${dir}"
+                  kustomize build "$dir" > /dev/null
+                done
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+
+periodics:
+  - name: periodic-homelab-kustomize-build
+    interval: 24h
+    decorate: true
+    extra_refs:
+      - org: daigo-suhara
+        repo: homelab
+        base_ref: main
+    spec:
+      containers:
+        - image: alpine/k8s:1.37.4
+          command:
+            - /bin/sh
+            - -euo
+            - pipefail
+            - -c
+            - |
+              find . -name kustomization.yaml -not -path './.git/*' | sort | while read -r file; do
+                dir="$(dirname "$file")"
+                echo "==> kustomize build ${dir}"
+                kustomize build "$dir" > /dev/null
+              done
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi

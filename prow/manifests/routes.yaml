@@ -1,0 +1,44 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: prow-http-redirect
+  namespace: prow
+spec:
+  parentRefs:
+    - name: public
+      namespace: gateway-system
+      sectionName: http
+  hostnames: [prow.pochizo.com]
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: prow
+  namespace: prow
+spec:
+  parentRefs:
+    - name: public
+      namespace: gateway-system
+      sectionName: https-prow-pochizo-com
+  hostnames: [prow.pochizo.com]
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /hook
+      backendRefs:
+        - name: hook
+          port: 8888
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: deck
+          port: 80

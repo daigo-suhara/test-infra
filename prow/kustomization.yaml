@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - manifests
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: config
+    namespace: prow
+    files:
+      - config.yaml=config/config.yaml
+  - name: plugins
+    namespace: prow
+    files:
+      - plugins.yaml=config/plugins.yaml
+  - name: job-config
+    namespace: prow
+    files:
+      - homelab.yaml=config/jobs/homelab.yaml
+      - test-infra.yaml=config/jobs/test-infra.yaml

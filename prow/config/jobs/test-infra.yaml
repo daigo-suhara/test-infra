@@ -1,0 +1,44 @@
+presubmits:
+  daigo-suhara/test-infra:
+    - name: pull-test-infra-checkconfig
+      always_run: true
+      decorate: true
+      spec:
+        containers:
+          - image: us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20261130-d4b241491
+            command:
+              - checkconfig
+            args:
+              - --config-path=prow/config/config.yaml
+              - --plugin-config=prow/config/plugins.yaml
+              - --job-config-path=prow/config/jobs
+              - --strict
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 512Mi
+    - name: pull-test-infra-kustomize-build
+      always_run: true
+      decorate: true
+      spec:
+        containers:
+          - image: alpine/k8s:1.37.4
+            command:
+              - /bin/sh
+              - -euo
+              - pipefail
+              - -c
+              - |
+                find . -name kustomization.yaml -not -path './.git/*' | sort | while read -r file; do
+                  dir="$(dirname "$file")"
+                  echo "==> kustomize build ${dir}"
+                  kustomize build "$dir" > /dev/null
+                done
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 512Mi

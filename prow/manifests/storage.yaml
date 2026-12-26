@@ -1,0 +1,136 @@
+# Provision a Rook-Ceph RGW bucket for Prow logs and controller state, then
+# render the bucket credentials into Prow's S3 JSON format in both prow and
+# test-pods namespaces via External Secrets Operator's Kubernetes provider.
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: prow-logs
+  namespace: prow
+spec:
+  bucketName: prow-logs
+  storageClassName: rook-ceph-delete-bucket
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-prow-s3-reader
+  namespace: prow
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: eso-prow-s3-reader
+  namespace: prow
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["authorization.k8s.io"]
+    resources: ["selfsubjectrulesreviews"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: eso-prow-s3-reader
+  namespace: prow
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: eso-prow-s3-reader
+subjects:
+  - kind: ServiceAccount
+    name: eso-prow-s3-reader
+    namespace: prow
+---
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: prow-obc-store
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: prow
+      server:
+        url: https://kubernetes.default.svc
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+          namespace: prow
+      auth:
+        serviceAccount:
+          name: eso-prow-s3-reader
+          namespace: prow
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: s3-credentials
+  namespace: prow
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: prow-obc-store
+  target:
+    name: s3-credentials
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        service-account.json: |
+          {
+            "region": "us-east-1",
+            "endpoint": "http://rook-ceph-rgw-default.rook-ceph.svc.cluster.local:80",
+            "insecure": true,
+            "s3_force_path_style": true,
+            "request_checksum_calculation": "when_required",
+            "access_key": "{{ .accessKey }}",
+            "secret_key": "{{ .secretKey }}"
+          }
+  data:
+    - secretKey: accessKey
+      remoteRef:
+        key: prow-logs
+        property: AWS_ACCESS_KEY_ID
+    - secretKey: secretKey
+      remoteRef:
+        key: prow-logs
+        property: AWS_SECRET_ACCESS_KEY
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: s3-credentials
+  namespace: test-pods
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: prow-obc-store
+  target:
+    name: s3-credentials
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        service-account.json: |
+          {
+            "region": "us-east-1",
+            "endpoint": "http://rook-ceph-rgw-default.rook-ceph.svc.cluster.local:80",
+            "insecure": true,
+            "s3_force_path_style": true,
+            "request_checksum_calculation": "when_required",
+            "access_key": "{{ .accessKey }}",
+            "secret_key": "{{ .secretKey }}"
+          }
+  data:
+    - secretKey: accessKey
+      remoteRef:
+        key: prow-logs
+        property: AWS_ACCESS_KEY_ID
+    - secretKey: secretKey
+      remoteRef:
+        key: prow-logs
+        property: AWS_SECRET_ACCESS_KEY

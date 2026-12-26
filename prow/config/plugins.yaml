@@ -1,0 +1,50 @@
+approve:
+  - repos:
+      - daigo-suhara/homelab
+      - daigo-suhara/test-infra
+    implicit_self_approve: true
+    ignore_review_state: true
+
+lgtm:
+  - repos:
+      - daigo-suhara/homelab
+      - daigo-suhara/test-infra
+    review_acts_as_lgtm: true
+
+label:
+  additional_labels:
+    - tide/merge-method-merge
+    - tide/merge-method-squash
+    - tide/merge-method-rebase
+
+# Note: config-updater is intentionally disabled because Argo CD manages
+# the config, plugins, and job-config ConfigMaps directly from Git.
+plugins:
+  daigo-suhara/homelab:
+    plugins:
+      - approve
+      - assign
+      - hold
+      - label
+      - lgtm
+      - lifecycle
+      - override
+      - retitle
+      - size
+      - trigger
+      - verify-owners
+      - wip
+  daigo-suhara/test-infra:
+    plugins:
+      - approve
+      - assign
+      - hold
+      - label
+      - lgtm
+      - lifecycle
+      - override
+      - retitle
+      - size
+      - trigger
+      - verify-owners
+      - wip

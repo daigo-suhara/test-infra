@@ -14,5 +14,8 @@ resources:
   - horologium.yaml
   - sinker.yaml
   - statusreconciler.yaml
+  - needs-rebase.yaml
   - label-sync.yaml
+  - limitrange.yaml
+  - monitoring.yaml
   - routes.yaml

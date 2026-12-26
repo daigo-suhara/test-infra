@@ -48,3 +48,15 @@ plugins:
       - trigger
       - verify-owners
       - wip
+
+external_plugins:
+  daigo-suhara/homelab:
+    - name: needs-rebase
+      events:
+        - pull_request
+        - issue_comment
+  daigo-suhara/test-infra:
+    - name: needs-rebase
+      events:
+        - pull_request
+        - issue_comment

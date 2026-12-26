@@ -32,7 +32,7 @@ GitHub の **Settings → Developer settings → GitHub Apps → New GitHub App*
     openssl rand -hex 20
     ```
 - **Repository permissions**:
-  - Administration: Read-only
+  - Administration: Read & write（`branchprotector` で Branch Protection を自動管理するため）
   - Checks: Read & write
   - Commit statuses: Read & write
   - Contents: Read & write

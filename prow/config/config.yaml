@@ -95,3 +95,24 @@ tide:
         - do-not-merge/hold
         - do-not-merge/invalid-owners-file
         - do-not-merge/work-in-progress
+  context_options:
+    from-branch-protection: true
+
+branch-protection:
+  orgs:
+    daigo-suhara:
+      repos:
+        homelab:
+          branches:
+            main:
+              protect: true
+              enforce_admins: false
+              allow_force_pushes: false
+              allow_deletions: false
+        test-infra:
+          branches:
+            main:
+              protect: true
+              enforce_admins: false
+              allow_force_pushes: false
+              allow_deletions: false
